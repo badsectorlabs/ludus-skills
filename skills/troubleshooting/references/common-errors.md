@@ -1,0 +1,343 @@
+# Common Errors and Solutions
+
+## Network Issues
+
+### Templates Cannot Connect to the Internet
+
+**Symptoms:** VMs get APIPA addresses (169.254.x.x) or cannot reach the internet.
+
+**Solutions (try in order):**
+
+1. **Restart dnsmasq** (most common fix):
+   ```bash
+   systemctl restart dnsmasq
+   ```
+   Even if running, dnsmasq may not be listening. Restarting often fixes it.
+
+2. **Check NAT interface is UP:**
+   ```bash
+   # Get your NAT interface name
+   cat /opt/ludus/config.yml | grep ludus_nat_interface
+   # Check interface status
+   ip a
+   # If DOWN, bring it up
+   ifup vmbr1000
+   ```
+
+3. **Verify MASQUERADE rule:**
+   ```bash
+   iptables -nvL -t nat
+   # Should show: MASQUERADE 0 -- * vmbr0 192.0.2.0/24 0.0.0.0/0
+   ```
+
+4. **Check for port 53 conflicts:**
+   ```bash
+   systemctl status dnsmasq
+   # Programs like conmand may conflict on port 53
+   ```
+
+### Unable to Access Range After Granting Access
+
+**Solutions:**
+1. Get updated WireGuard config: `ludus --user <userID> user wireguard`
+2. Re-deploy networking: `ludus --user <target range ID> range deploy -t network`
+
+---
+
+## WireGuard Issues
+
+### Invalid Handshake Initiation Error
+
+**Error:** `Error: Invalid handshake initiation from ...`
+
+**Fix:**
+```bash
+# 1. Comment out user's peer in /etc/wireguard/wg0.conf
+# 2. Sync config
+wg syncconf wg0 <(wg-quick strip wg0)
+# 3. Uncomment user's peer
+# 4. Sync again
+wg syncconf wg0 <(wg-quick strip wg0)
+```
+
+### TCP Connections Hang
+
+**Cause:** Running WireGuard inside another VPN (not recommended).
+
+**Fix:**
+```bash
+# Enable MSS clamping
+/sbin/iptables -t mangle -A FORWARD -p tcp -m tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu
+```
+
+If still not working, lower MTU on both server and client:
+```ini
+# In /etc/wireguard/wg0.conf
+[Interface]
+MTU = 1284  # Default is 1400, try lower values
+```
+
+### Debugging WireGuard
+
+```bash
+# Enable debug logging
+echo module wireguard +p > /sys/kernel/debug/dynamic_debug/control
+
+# Watch logs
+dmesg -HwT | grep wireguard
+
+# Disable debug
+echo module wireguard -p > /sys/kernel/debug/dynamic_debug/control
+```
+
+---
+
+## Proxmox Issues
+
+### Web Interface Blank or 500 Errors
+
+**Symptom:** Blank page or error loading `/PVE/StdWorkspace.js`.
+
+**Fix:**
+```bash
+apt install --reinstall proxmox-widget-toolkit
+# Then reload the web page
+```
+
+### API Returns 596 Timeout Errors
+
+**Cause:** Large deployments (500+ VMs) exceed the 30-second pveproxy timeout.
+
+**Fix:** Edit `/usr/share/perl5/PVE/APIServer/AnyEvent.pm`, change line ~833:
+```perl
+timeout => 90, # was previously 30
+```
+Then restart: `systemctl restart pveproxy`
+
+**Alternative:** Use `pvesh` from root shell (bypasses pveproxy).
+
+---
+
+## Ansible / Deployment Issues
+
+### Ansible "Failed to create temporary directory" Error
+
+**Error:** `UNREACHABLE! => {"changed": false, "msg": "Failed to create temporary directory...exited with result 1", "unreachable": true}`
+
+**Key indicator:** `"unreachable": true`
+
+**Fix:** Check that the target VM is powered on and reachable. Power cycle the VM if needed, then re-run the deploy.
+
+### Unable to Retrieve API Task ID from Node
+
+**Error:** `Unable to retrieve API task ID from node <node name> HTTPSConnectionPool(host='<node name>', port=8006): Read timed out.`
+
+**Cause:** SSL certificate issue on existing Proxmox installs.
+
+**Fix:**
+```bash
+# Test connectivity
+curl https://<node name>:8006/
+# If SSL error, copy the CA cert
+cp /etc/pve/pve-root-ca.pem /usr/local/share/ca-certificates/pve-root-ca.crt
+update-ca-certificates
+```
+
+### Idempotency Tip
+
+Ludus actions are idempotent. If ansible fails, often simply re-running `ludus range deploy` will succeed on the second attempt. Complex VMs sometimes need a retry.
+
+### General Deployment Debugging
+
+```bash
+# Check range status
+ludus range status
+
+# Watch live logs
+ludus range logs -f
+
+# View only fatal errors
+ludus range errors
+
+# Get output of specific task
+ludus range taskoutput "task name"
+
+# Re-run only specific tags
+ludus range deploy -t <tag>
+
+# Re-run only specific roles
+ludus range deploy --only-roles rolename
+
+# Limit to specific VMs
+ludus range deploy -l "VM-pattern"
+
+# Verbose ansible output
+ludus range deploy -v
+```
+
+### Common Ansible Tags for Targeted Re-deployment
+
+```bash
+ludus range deploy -t network          # Re-deploy network/firewall rules
+ludus range deploy -t user-defined-roles  # Re-run only ansible roles
+ludus range deploy -t custom-groups    # Update ansible groups
+ludus range deploy -t share            # Set up SMB shares (with anon_share_access GPO)
+```
+
+---
+
+## Template Issues
+
+### Template Build Failures
+
+```bash
+# Check build status
+ludus templates status
+
+# View packer logs
+ludus templates logs -f
+
+# Verbose packer output
+ludus templates logs -f -v
+
+# Abort stuck build
+ludus templates abort
+
+# Retry build
+ludus templates build -n template-name
+```
+
+### Kali APT `undefined symbol` Error
+
+**Error:** `ImportError: ...apt_pkg.cpython-312-x86_64-linux-gnu.so: undefined symbol`
+
+**Cause:** Known Kali bug preventing package installation after initial install.
+
+**Workaround:** Comment out the provisioner block in `/opt/ludus/packer/kali/kali.pkr.hcl`:
+```hcl
+build {
+  sources = ["source.proxmox-iso.kali"]
+  // Comment out the entire provisioner "ansible" block
+}
+```
+This gives a base Kali template without KasmVNC. KasmVNC can be installed manually.
+
+### Kali Template GRUB Error
+
+If the Kali template fails during GRUB installation:
+
+1. Open Proxmox web UI, find the VM, open Console via noVNC
+2. Press Alt+F2 to get a console
+3. Run:
+   ```bash
+   chroot /target bash
+   echo -e "#!/bin/bash\nexec true" > /sbin/start-stop-daemon
+   chmod +x /sbin/start-stop-daemon
+   ```
+4. Run `apt reinstall dpkg`
+5. Press Alt+F1 to return, press Enter to continue
+6. Select "Install the GRUB boot loader" to finish
+
+---
+
+## Packer Cache Cleanup
+
+ISOs accumulate in `/opt/ludus/users/USERNAME/packer/packer_cache`.
+
+**Check cache size:**
+```bash
+du -sh /opt/ludus/users/$LUDUS_USER/packer/packer_cache
+```
+
+**Clean old ISOs (30+ days):**
+```bash
+find /opt/ludus/users/$LUDUS_USER/packer/packer_cache -type f -name "*.iso" -mtime +30 -delete
+```
+
+**Automated weekly cleanup (cron):**
+```cron
+0 2 * * 0 find /opt/ludus/users/$LUDUS_USER/packer/packer_cache -type f -name "*.iso" -mtime +30 -delete
+```
+
+---
+
+## API Key Issues
+
+### Recover API Key (Admin Key Known)
+
+```bash
+ludus user apikey --user <userID>
+```
+
+### Recover API Key (No Admin Key)
+
+```bash
+# SSH to Ludus host as root
+ludus-install-status  # prints ROOT key
+# Use ROOT key to reset user's key
+LUDUS_API_KEY='ROOT.<key>' ludus user apikey --user <userID>
+```
+
+---
+
+## Flare-VM Issues
+
+### Disable Defender Error (Blocked by Antivirus)
+
+**Error:** `ScriptContainedMaliciousContent` when running `Add-MpPreference -ExclusionPath`
+
+**Fix:** Use the dedicated `flare-vm` template instead of a generic Windows template:
+```bash
+git clone https://gitlab.com/badsectorlabs/ludus.git
+cd ludus/templates
+ludus templates add -d flare-vm
+ludus templates build
+```
+
+Then set `template: flare-vm-template` in your config.
+
+---
+
+## CLI Debugging
+
+Use `--verbose` flag on any command to see full request/response details:
+```bash
+ludus users list all --verbose
+```
+Output includes config values, API endpoints, and response bodies. API keys are redacted after the `.` (shows userID only). Safe to share in bug reports.
+
+---
+
+## KasmVNC Issues
+
+### No Stylesheet Loaded
+
+Known bug. Workaround:
+1. Open web inspector, go to Network tab
+2. Reload the page
+3. Double-click `style.dist.css` to open in new window
+4. Reload the KasmVNC page
+
+---
+
+## Uninstalling Ludus
+
+```bash
+ludus users list all
+# Repeat for all users:
+ludus range rm --user <USER ID>
+
+export LUDUS_API_KEY=$(cat /opt/ludus/install/root-api-key)
+ludus users list all
+# Repeat for all users:
+ludus --url https://127.0.0.1:8081 user rm -i <USER ID>
+
+systemctl stop ludus
+systemctl stop ludus-admin
+pveum group delete ludus_users
+pveum group delete ludus_admins
+pvesh delete /pools/SHARED
+pvesh delete /pools/ADMIN  # if created
+rm -rf /opt/ludus
+# Remove vmbr1000+ interfaces via Proxmox GUI
+```
