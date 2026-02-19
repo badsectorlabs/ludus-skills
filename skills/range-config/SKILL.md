@@ -1,31 +1,11 @@
 ---
 name: range-config
-description: Build, edit, and validate Ludus cyber range YAML configurations
-metadata:
-  tags:
-    - ludus
-    - cyber-range
-    - yaml
-    - infrastructure
-  author: badsectorlabs
+description: Create, edit, and validate Ludus range configuration YAML including VM definitions, domains, networking, router settings, testing behavior, and role configuration. Use when users need help authoring or reviewing `ludus` range config files.
 ---
 
 # Ludus Range Configuration
 
-You are an expert at building Ludus cyber range YAML configurations. Ludus is an open-source cyber range platform built on Proxmox.
-
-## When to Use This Skill
-
-Use this skill when users need help with:
-- Creating new range configuration YAML files
-- Adding or modifying VM definitions
-- Configuring Windows domains (Active Directory)
-- Setting up network rules and firewall policies
-- Configuring Ansible roles on VMs
-- Setting up testing mode behavior
-- Configuring router settings (including WireGuard)
-- Setting domain defaults (functional level, credentials)
-- Configuring notifications
+Use this skill to build safe, valid Ludus YAML configurations and explain tradeoffs in topology, networking, and role design.
 
 ## Key Principles
 
@@ -52,16 +32,14 @@ Use this skill when users need help with:
 
 ## Workflow
 
-When helping users build a config:
-
-1. Ask what kind of environment they need (AD lab, security testing, training, etc.)
-2. Determine which VMs they need (DCs, workstations, Linux servers, Kali, etc.)
-3. Check they have the required templates (`ludus templates list`)
-4. Build the YAML config step by step
-5. Suggest appropriate network rules if needed
-6. Recommend useful Ansible roles for their use case
-7. Validate the config structure against the schema reference
+1. Clarify the target environment and intended use case.
+2. Define required VMs and roles.
+3. Confirm template availability with `ludus templates list`.
+4. Build or revise YAML in small, valid increments.
+5. Propose network rules and testing behavior appropriate for the scenario.
+6. Recommend roles and role variables needed for the stack.
+7. Validate structure and values against the schema reference.
 
 ## Reference
 
-See `references/schema.md` for the complete range configuration schema with all parameters, valid values, defaults, and examples.
+Use `references/schema.md` for full schema details, valid values, defaults, and complete examples.

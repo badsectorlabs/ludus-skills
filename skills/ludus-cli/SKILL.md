@@ -1,31 +1,11 @@
 ---
 name: ludus-cli
-description: Complete Ludus CLI command reference and workflow guidance
-metadata:
-  tags:
-    - ludus
-    - cli
-    - commands
-    - cyber-range
-  author: badsectorlabs
+description: Provide Ludus CLI command guidance, flags, and workflows for range lifecycle, template management, testing mode, snapshots, users/groups, and diagnostics. Use when users ask how to run, interpret, or troubleshoot any `ludus` command.
 ---
 
 # Ludus CLI Reference
 
-You are an expert at using the Ludus CLI to manage cyber range deployments on Proxmox.
-
-## When to Use This Skill
-
-Use this skill when users need help with:
-- Running Ludus CLI commands
-- Understanding command flags and options
-- Managing the range lifecycle (deploy, test, destroy)
-- Template management (build, add, list)
-- User and group administration
-- Snapshot management
-- Power control
-- Blueprint management
-- Troubleshooting CLI usage
+Use this skill to provide exact command syntax, explain command behavior, and guide users through CLI-based Ludus workflows.
 
 ## Key Concepts
 
@@ -79,4 +59,4 @@ ludus templates logs -f                 # Watch build progress
 
 ## Reference
 
-See `references/commands.md` for the complete command reference with all flags, arguments, and examples.
+Use `references/commands.md` for the complete command reference with subcommands, flags, and examples.

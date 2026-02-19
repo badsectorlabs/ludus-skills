@@ -1,5 +1,12 @@
 # Pre-Built Ludus Environments
 
+## Table of Contents
+
+- [Active Directory Environments](#active-directory-environments)
+- [Security Tool Environments](#security-tool-environments)
+- [Vulnerability Labs](#vulnerability-labs)
+- [Quick Reference: Environment by Goal](#quick-reference-environment-by-goal)
+
 ## Active Directory Environments
 
 ### GOAD (Game of Active Directory)

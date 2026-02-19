@@ -2,6 +2,17 @@
 
 The Ludus range configuration is a YAML document describing VMs, network rules, router settings, and defaults.
 
+## Table of Contents
+
+- [Top-Level Keys](#top-level-keys)
+- [VM Definition (`ludus[]`)](#vm-definition-ludus)
+- [Global Role Variables (`global_role_vars`)](#global-role-variables-global_role_vars)
+- [Router Configuration (`router`)](#router-configuration-router)
+- [Network Configuration (`network`)](#network-configuration-network)
+- [Defaults (`defaults`)](#defaults-defaults)
+- [Notifications (`notify`)](#notifications-notify)
+- [Complete Example](#complete-example)
+
 Add this to the top of any config for editor schema validation:
 ```yaml
 # yaml-language-server: $schema=https://docs.ludus.cloud/schemas/range-config.json

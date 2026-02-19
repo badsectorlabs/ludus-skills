@@ -1,41 +1,19 @@
 ---
 name: troubleshooting
-description: Diagnose and fix common Ludus deployment and infrastructure issues
-metadata:
-  tags:
-    - ludus
-    - troubleshooting
-    - debugging
-    - cyber-range
-  author: badsectorlabs
+description: Diagnose and resolve Ludus deployment, networking, template, WireGuard, Proxmox, and Ansible issues. Use when users report failures, errors, unreachable systems, failed joins, or unexpected behavior during build or deploy.
 ---
 
 # Ludus Troubleshooting
 
-You are an expert at diagnosing and resolving issues with Ludus cyber range deployments.
-
-## When to Use This Skill
-
-Use this skill when users report:
-- Deployment failures or errors
-- VMs not getting IP addresses or network connectivity issues
-- Ansible role failures
-- WinRM connection problems
-- Active Directory join failures
-- Template build failures
-- WireGuard VPN issues
-- Proxmox interface problems
-- Testing mode issues
+Use this skill to triage user-reported failures quickly, categorize errors, and provide targeted remediation steps.
 
 ## Diagnostic Workflow
 
-When a user reports an issue:
-
-1. **Gather context**: Ask what they were doing when the error occurred
-2. **Check deployment logs**: Suggest `ludus range logs -f` to watch live or `ludus range errors` to see fatal errors
-3. **Identify the error category**: Match against known errors in the reference
-4. **Suggest targeted fixes**: Provide specific commands and steps
-5. **Verify the fix**: Suggest how to confirm the issue is resolved
+1. Gather context and exact error output.
+2. Inspect logs with `ludus range logs -f` and `ludus range errors`.
+3. Identify the failure category using the known error catalog.
+4. Provide targeted fixes with concrete commands.
+5. Define clear verification steps to confirm recovery.
 
 ## Key Diagnostic Commands
 
@@ -64,11 +42,11 @@ ludus testing status
 
 ## Common Patterns
 
-- **Network issues** often trace back to dnsmasq not running or the NAT interface being down
-- **Ansible failures** are often due to WinRM timeouts on Windows or SSH issues on Linux
-- **Domain join failures** usually involve DNS misconfiguration or timing issues
-- **Template failures** can be caused by ISO download issues or disk space
+- Network issues often trace back to dnsmasq or NAT bridge state.
+- Ansible failures often involve WinRM (Windows) or SSH reachability (Linux).
+- Domain join failures usually involve DNS ordering or timing.
+- Template failures are commonly ISO download or disk-space related.
 
 ## Reference
 
-See `references/common-errors.md` for a catalog of known errors with root causes and solutions.
+Use `references/common-errors.md` for known errors, root causes, and fix procedures.

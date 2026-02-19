@@ -1,5 +1,19 @@
 # Common Errors and Solutions
 
+## Table of Contents
+
+- [Network Issues](#network-issues)
+- [WireGuard Issues](#wireguard-issues)
+- [Proxmox Issues](#proxmox-issues)
+- [Ansible / Deployment Issues](#ansible--deployment-issues)
+- [Template Issues](#template-issues)
+- [Packer Cache Cleanup](#packer-cache-cleanup)
+- [API Key Issues](#api-key-issues)
+- [Flare-VM Issues](#flare-vm-issues)
+- [CLI Debugging](#cli-debugging)
+- [KasmVNC Issues](#kasmvnc-issues)
+- [Uninstalling Ludus](#uninstalling-ludus)
+
 ## Network Issues
 
 ### Templates Cannot Connect to the Internet

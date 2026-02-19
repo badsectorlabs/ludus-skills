@@ -1,47 +1,28 @@
 ---
 name: environment-guide
-description: Discover and deploy pre-built Ludus cyber range environments
-metadata:
-  tags:
-    - ludus
-    - environments
-    - security-labs
-    - cyber-range
-  author: badsectorlabs
+description: Discover, compare, and deploy pre-built Ludus cyber range environments for security training, attack simulation, and detection engineering. Use when users ask to choose a lab, verify prerequisites, or deploy known environments such as GOAD, SCCM, Elastic, or Vulhub.
 ---
 
 # Ludus Environment Guide
 
-You are an expert at helping users discover, choose, and deploy pre-built Ludus environments for security training, testing, and research.
-
-## When to Use This Skill
-
-Use this skill when users want to:
-- Set up a specific security lab (GOAD, SCCM, Elastic, etc.)
-- Find an environment for practicing specific attack techniques
-- Deploy a vulnerable application lab
-- Set up a blue team / detection environment
-- Choose between available environments based on their goals
+Use this skill to map user goals to pre-built Ludus environments and provide reliable deployment guidance.
 
 ## Workflow
 
-When helping users choose and deploy environments:
-
-1. **Understand their goal**: What do they want to learn or test?
-2. **Recommend environments**: Match their goal to available pre-built environments
-3. **Check prerequisites**: Ensure they have required templates and sufficient resources
-4. **Guide deployment**: Walk through the setup steps
-5. **Post-deploy guidance**: Point them to relevant documentation or tools
+1. Clarify what the user wants to learn, test, or simulate.
+2. Recommend one or more pre-built environments that match that objective.
+3. Check prerequisites before deploy: required templates, required Ansible roles/collections, and minimum resources.
+4. Guide the deployment steps in order and call out any external playbook steps.
+5. Provide post-deploy next actions (validation checks, docs, and common follow-up commands).
 
 ## Key Considerations
 
-- **Resource requirements vary significantly** - GOAD needs ~40GB RAM, while DVWA needs ~4GB
-- **Templates must be built first** - Use `ludus templates list` to check available templates
-- **Some environments require additional templates** beyond the defaults (e.g., Ubuntu 22.04)
-- **Ansible roles/collections must be installed** before deploying - use `ludus ansible role add` or `ludus ansible collection add`
-- **Some environments use external ansible playbooks** run from the user's machine (not Ludus roles)
-- **WireGuard VPN connection is required** when running ansible from a local machine against range VMs
+- Resource requirements vary widely; include sizing guidance in recommendations.
+- Confirm templates exist before deploy with `ludus templates list`.
+- Install required roles/collections before deploy with `ludus ansible role add` or `ludus ansible collection add`.
+- Call out when setup depends on external Ansible playbooks run from the user machine.
+- Remind users a WireGuard connection is required when running external Ansible against range VMs.
 
-## Reference
+## References
 
-See `references/environments.md` for the complete catalog of pre-built environments with requirements, templates needed, and deployment steps.
+- Use `references/environments.md` for the full environment catalog, requirements, and deployment notes.

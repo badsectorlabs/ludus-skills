@@ -1,5 +1,21 @@
 # Ludus CLI Command Reference
 
+## Table of Contents
+
+- [Global Flags](#global-flags)
+- [apikey](#apikey)
+- [range](#range)
+- [templates](#templates)
+- [testing](#testing)
+- [power](#power)
+- [snapshots](#snapshots)
+- [ansible](#ansible)
+- [users](#users)
+- [groups](#groups)
+- [blueprint](#blueprint)
+- [vm](#vm)
+- [Other Commands](#other-commands)
+
 ## Global Flags
 
 Available on all commands:
