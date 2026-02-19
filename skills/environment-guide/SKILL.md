@@ -26,3 +26,5 @@ Use this skill to map user goals to pre-built Ludus environments and provide rel
 ## References
 
 - Use `references/environments.md` for the full environment catalog, requirements, and deployment notes.
+- Use `https://docs.ludus.cloud/docs/category/environment-guides` for official environment guide updates.
+- Use `https://docs.ludus.cloud/docs/quick-start/build-templates` to verify template setup prerequisites.

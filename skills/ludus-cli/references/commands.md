@@ -2,6 +2,7 @@
 
 ## Table of Contents
 
+- [Official Ludus Documentation](#official-ludus-documentation)
 - [Global Flags](#global-flags)
 - [apikey](#apikey)
 - [range](#range)
@@ -15,6 +16,11 @@
 - [blueprint](#blueprint)
 - [vm](#vm)
 - [Other Commands](#other-commands)
+
+## Official Ludus Documentation
+
+- CLI Reference: https://docs.ludus.cloud/docs/cli
+- Using the CLI Locally (quick start): https://docs.ludus.cloud/docs/quick-start/using-cli-locally
 
 ## Global Flags
 

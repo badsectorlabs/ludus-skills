@@ -2,10 +2,17 @@
 
 ## Table of Contents
 
+- [Official Ludus Documentation](#official-ludus-documentation)
 - [Active Directory Environments](#active-directory-environments)
 - [Security Tool Environments](#security-tool-environments)
 - [Vulnerability Labs](#vulnerability-labs)
 - [Quick Reference: Environment by Goal](#quick-reference-environment-by-goal)
+
+## Official Ludus Documentation
+
+- Environment Guides: https://docs.ludus.cloud/docs/category/environment-guides
+- Build Templates (quick start): https://docs.ludus.cloud/docs/quick-start/build-templates
+- General Configuration: https://docs.ludus.cloud/docs/configuration
 
 ## Active Directory Environments
 

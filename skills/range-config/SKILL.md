@@ -40,6 +40,8 @@ Use this skill to build safe, valid Ludus YAML configurations and explain tradeo
 6. Recommend roles and role variables needed for the stack.
 7. Validate structure and values against the schema reference.
 
-## Reference
+## References
 
-Use `references/schema.md` for full schema details, valid values, defaults, and complete examples.
+- Use `references/schema.md` for full schema details, valid values, defaults, and complete examples.
+- Use `https://docs.ludus.cloud/docs/configuration` for official configuration guidance.
+- Use `https://docs.ludus.cloud/schemas/range-config.json` for schema-backed validation.

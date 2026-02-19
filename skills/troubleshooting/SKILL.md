@@ -47,6 +47,8 @@ ludus testing status
 - Domain join failures usually involve DNS ordering or timing.
 - Template failures are commonly ISO download or disk-space related.
 
-## Reference
+## References
 
-Use `references/common-errors.md` for known errors, root causes, and fix procedures.
+- Use `references/common-errors.md` for known errors, root causes, and fix procedures.
+- Use `https://docs.ludus.cloud/docs/troubleshooting/client` for client and CLI troubleshooting details.
+- Use `https://docs.ludus.cloud/docs/troubleshooting/network/` and `https://docs.ludus.cloud/docs/troubleshooting/wireguard/` for network and connectivity issues.

@@ -57,6 +57,7 @@ ludus templates build -n name1,name2   # Build specific
 ludus templates logs -f                 # Watch build progress
 ```
 
-## Reference
+## References
 
-Use `references/commands.md` for the complete command reference with subcommands, flags, and examples.
+- Use `references/commands.md` for the complete command reference with subcommands, flags, and examples.
+- Use `https://docs.ludus.cloud/docs/cli` as the authoritative source for CLI behavior and changes.

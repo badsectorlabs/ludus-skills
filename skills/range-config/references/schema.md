@@ -4,6 +4,7 @@ The Ludus range configuration is a YAML document describing VMs, network rules, 
 
 ## Table of Contents
 
+- [Official Ludus Documentation](#official-ludus-documentation)
 - [Top-Level Keys](#top-level-keys)
 - [VM Definition (`ludus[]`)](#vm-definition-ludus)
 - [Global Role Variables (`global_role_vars`)](#global-role-variables-global_role_vars)
@@ -12,6 +13,11 @@ The Ludus range configuration is a YAML document describing VMs, network rules, 
 - [Defaults (`defaults`)](#defaults-defaults)
 - [Notifications (`notify`)](#notifications-notify)
 - [Complete Example](#complete-example)
+
+## Official Ludus Documentation
+
+- Configuration Guide: https://docs.ludus.cloud/docs/configuration
+- Range Config Schema: https://docs.ludus.cloud/schemas/range-config.json
 
 Add this to the top of any config for editor schema validation:
 ```yaml
