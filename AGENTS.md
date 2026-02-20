@@ -6,7 +6,7 @@ This repository is a skills collection, not an application runtime. Keep changes
 - `skills/<skill-name>/SKILL.md`: core agent instructions for one skill.
 - `skills/<skill-name>/references/*.md`: detailed source-backed reference material.
 - `skills/<skill-name>/agents/openai.yaml`: UI metadata (`display_name`, `short_description`, `default_prompt`).
-- Root docs: `README.md`, `CONTRIBUTING.md`, and this guide.
+- Root docs: `README.md` and this guide.
 
 Current skills are `environment-guide`, `ludus-cli`, `range-config`, and `troubleshooting`.
 
@@ -14,7 +14,7 @@ Current skills are `environment-guide`, `ludus-cli`, `range-config`, and `troubl
 There is no compile/build step in this repo. Validate by installing skills locally:
 
 ```bash
-npx skills add ./ludus-skills
+npx skills add .
 npx skills list
 ```
 

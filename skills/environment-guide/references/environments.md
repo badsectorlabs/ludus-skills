@@ -211,7 +211,7 @@ ludus range deploy
 
 **Setup:**
 ```bash
-ludus ansible roles add badsectorlabs.ludus_adcs
+ludus ansible role add badsectorlabs.ludus_adcs
 # Edit config to add ADCS role to DC
 ludus range deploy
 ```
@@ -287,9 +287,9 @@ ludus templates add -d ubuntu-22.04-x64-server
 ludus templates build
 
 # Add roles
-ludus ansible roles add p4t12ick.ludus_ar_splunk
-ludus ansible roles add p4t12ick.ludus_ar_windows
-ludus ansible roles add p4t12ick.ludus_ar_linux
+ludus ansible role add p4t12ick.ludus_ar_splunk
+ludus ansible role add p4t12ick.ludus_ar_windows
+ludus ansible role add p4t12ick.ludus_ar_linux
 ```
 
 **Resources:** Splunk server needs 16GB RAM, 8 CPUs
@@ -311,7 +311,7 @@ ludus ansible roles add p4t12ick.ludus_ar_linux
 
 **Setup:**
 ```bash
-ludus ansible roles add badsectorlabs.ludus_xz_backdoor
+ludus ansible role add badsectorlabs.ludus_xz_backdoor
 # Add role to Debian VM in config
 ludus range deploy
 ```
@@ -351,7 +351,7 @@ ludus:
 
 **Setup:**
 ```bash
-ludus ansible roles add badsectorlabs.ludus_vulhub
+ludus ansible role add badsectorlabs.ludus_vulhub
 ludus range config set -f config.yml
 ludus range deploy -t user-defined-roles
 ```

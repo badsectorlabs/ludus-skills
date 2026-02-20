@@ -27,7 +27,3 @@ Complete Ludus CLI reference with usage examples. Covers the full range lifecycl
 ## About Ludus
 
 Ludus is an open-source cyber range platform that makes it easy to spin up complex Active Directory environments, security labs, and training networks. Learn more at [docs.ludus.cloud](https://docs.ludus.cloud).
-
-## License
-
-MIT
