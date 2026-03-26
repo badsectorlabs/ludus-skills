@@ -47,7 +47,7 @@ Each entry in the `ludus` array defines a VM.
 |----------|------|----------|-------------|
 | `vm_name` | string | Yes | VM name in Proxmox. Use `{{ range_id }}` template. |
 | `hostname` | string | Yes | VM hostname. Windows limited to 15 chars (NETBIOS). |
-| `template` | string | Yes | Base template name. Check with `ludus templates list`. |
+| `template` | string | Yes | Base template name. Must match a built template on the server. |
 | `vlan` | int | Yes | VLAN number (2-255). Becomes 3rd octet of IP. |
 | `ip_last_octet` | int | Yes | Last octet of IP. Must be unique in VLAN. |
 | `ram_gb` | int | Yes | RAM allocation in GB. |

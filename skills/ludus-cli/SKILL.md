@@ -5,7 +5,7 @@ description: Provide Ludus CLI command guidance, flags, and workflows for range 
 
 # Ludus CLI Reference
 
-Use this skill to provide exact command syntax, explain command behavior, and guide users through CLI-based Ludus workflows.
+Reference for Ludus CLI command syntax, flags, and workflows. Use this when users need to run CLI commands directly or when the Ludus API is unavailable.
 
 ## Key Concepts
 

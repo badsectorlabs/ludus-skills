@@ -18,8 +18,8 @@ Use this skill to map user goals to pre-built Ludus environments and provide rel
 ## Key Considerations
 
 - Resource requirements vary widely; include sizing guidance in recommendations.
-- Confirm templates exist before deploy with `ludus templates list`.
-- Install required roles/collections before deploy with `ludus ansible role add` or `ludus ansible collection add`.
+- Verify required templates are available on the server before starting a deploy.
+- Ensure required Ansible roles and collections are installed before deploy.
 - Call out when setup depends on external Ansible playbooks run from the user machine.
 - Remind users a WireGuard connection is required when running external Ansible against range VMs.
 

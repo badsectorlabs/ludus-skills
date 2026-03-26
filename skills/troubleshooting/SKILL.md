@@ -10,35 +10,23 @@ Use this skill to triage user-reported failures quickly, categorize errors, and 
 ## Diagnostic Workflow
 
 1. Gather context and exact error output.
-2. Inspect logs with `ludus range logs -f` and `ludus range errors`.
-3. Identify the failure category using the known error catalog.
-4. Provide targeted fixes with concrete commands.
-5. Define clear verification steps to confirm recovery.
+2. Check range deployment status and recent errors.
+3. Review deployment logs for failure details.
+4. Identify the failure category using the known error catalog.
+5. Inspect the current range config for misconfigurations.
+6. Provide targeted fixes with concrete steps.
+7. Define clear verification steps to confirm recovery.
 
-## Key Diagnostic Commands
+## Key Diagnostic Information
 
-```bash
-# Check range status
-ludus range status
+When triaging, gather these in order of usefulness:
 
-# View deployment logs (follow mode)
-ludus range logs -f
-
-# View only errors from latest deploy
-ludus range errors
-
-# Check template status
-ludus templates status
-
-# View template build logs
-ludus templates logs -f
-
-# Get range config to check for misconfigurations
-ludus range config get
-
-# Check testing mode status
-ludus testing status
-```
+- **Range status** — is the deployment running, failed, or complete?
+- **Deployment errors** — the most recent error output from a deploy.
+- **Deployment logs** — full log stream for tracing failure context.
+- **Template status** — are required templates built and available?
+- **Range config** — does the YAML match what the user intended?
+- **Testing mode status** — is testing mode active, and are network rules in effect?
 
 ## Common Patterns
 

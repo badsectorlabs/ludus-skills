@@ -28,16 +28,16 @@ Use this skill to build safe, valid Ludus YAML configurations and explain tradeo
 
 8. **role_vars must be a dictionary** - do not use hyphens to prefix variables.
 
-9. **Roles must exist on the server** - install with `ludus ansible role add <rolename>`.
+9. **Roles must exist on the server** before deploy — verify installed roles and add any that are missing.
 
 ## Workflow
 
 1. Clarify the target environment and intended use case.
 2. Define required VMs and roles.
-3. Confirm template availability with `ludus templates list`.
+3. Verify that required templates are available on the server.
 4. Build or revise YAML in small, valid increments.
 5. Propose network rules and testing behavior appropriate for the scenario.
-6. Recommend roles and role variables needed for the stack.
+6. Verify that required Ansible roles/collections are installed; recommend any that need to be added.
 7. Validate structure and values against the schema reference.
 
 ## References
