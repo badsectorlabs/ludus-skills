@@ -62,6 +62,27 @@
 
 ---
 
+### GOAD-DRACARYS
+
+**Description:** GOAD challenge variant targeting the `dracarys.lab` domain. Starting point is the Linux VM `lx01`; the goal is to reach domain admin without using vagrant credentials or recipe files.
+
+**Templates Required:**
+- `win2025-server-x64-tpm-template`
+- `ubuntu-24.04-x64-server-template`
+
+**Setup:**
+1. Add and build the Windows 2025 and Ubuntu 24.04 templates.
+2. Clone the GOAD project, set up its Python venv, and export your Ludus API key.
+3. Run `./goad.sh -p ludus`, then in the GOAD shell run `set_lab DRACARYS` and `install`.
+4. Optionally add a Kali VM to the range config.
+5. Snapshot the VMs before testing.
+
+**Access:** Optional Kali at `https://10.RANGENUMBER.10.99:8444` (`kali:password`) over WireGuard.
+
+**Ref:** https://docs.ludus.cloud/docs/environment-guides/goad-dracarys
+
+---
+
 ### Basic AD Network
 
 **Description:** Simple Active Directory network with a DC, workstation, and Kali attack box. Good starting point for AD beginners.
@@ -133,6 +154,30 @@ ludus:
 
 ---
 
+### SANS Workshop: Shadow Steps
+
+**Description:** SANS workshop on detecting user impersonation and lateral movement in Active Directory. Covers Pass-the-Hash, Kerberoasting, token impersonation, and the corresponding detections in Elastic SIEM.
+
+**Roles/Collections:**
+- `badsectorlabs.ludus_elastic_container`
+- `badsectorlabs.ludus_elastic_agent`
+
+**Setup:**
+1. Add the Elastic Ansible roles to the Ludus server.
+2. Clone the workshop repo and apply the provided range config.
+3. Deploy the range with `ludus range deploy`.
+4. Install local Ansible deps (`ansible-core`, `pywinrm`).
+5. Substitute the range number into the inventory and run the workshop's provisioning script.
+6. Snapshot the VMs before testing. Provisioning takes several hours.
+
+**Access:**
+- Kali: `https://10.RANGENUMBER.50.99:8444` (`kali:password`)
+- Elastic SIEM: `https://10.RANGENUMBER.20.1:5601` (`elastic:elasticpassword`)
+
+**Ref:** https://docs.ludus.cloud/docs/environment-guides/shadow-steps
+
+---
+
 ### BarbHack CTF 2024 (Gotham City AD Lab)
 
 **Description:** CTF-style AD lab with multiple domains, trusts, and misconfigurations. Reproduces the BarbHack 2024 CTF environment.
@@ -158,6 +203,27 @@ ludus:
 - `kali-x64-desktop-template`
 
 **Setup:** Uses external ansible playbooks from the workshop repo.
+
+---
+
+### Netexec Workshop (leHACK 2025)
+
+**Description:** Updated NetExec workshop from leHACK 2025. Successor to the 2024 lab; the msol module section has been replaced with an LSASS dump exercise.
+
+**Templates Required:**
+- `win2019-server-x64-template`
+- `kali-x64-desktop-template`
+
+**Setup:**
+1. Clone the NetExec-Lab repo (`https://github.com/Pennyw0rth/NetExec-Lab`).
+2. Apply the provided range config and deploy.
+3. Install local Ansible deps (`ansible-core`, `pywinrm`).
+4. Substitute the range number into the inventory and run the workshop's provisioning script.
+5. Snapshot the VMs before testing.
+
+**Access:** Kali at `https://10.RANGENUMBER.10.99:8444` (`kali:password`) over WireGuard.
+
+**Ref:** https://docs.ludus.cloud/docs/environment-guides/netexec-workshop-lehack-2025
 
 ---
 
@@ -189,7 +255,7 @@ ludus:
 
 ### ADCS Lab (Active Directory Certificate Services)
 
-**Description:** AD environment with misconfigured certificate services for practicing ADCS attacks (ESC1-ESC8).
+**Description:** AD environment with misconfigured certificate services for practicing ADCS attacks (ESC1-9, ESC11, ESC13, ESC15).
 
 **Templates Required:**
 - `win2022-server-x64-template`
