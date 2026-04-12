@@ -262,13 +262,13 @@ find /opt/ludus/users/$LUDUS_USER/packer/packer_cache -type f -name "*.iso" -mti
 
 ### Recover API Key (Admin Key Known)
 
-As an admin, regenerate an API key for the target user.
+As an admin, regenerate an API key for the target user with `ludus user apikey --user <userID>`.
 
 ### Recover API Key (No Admin Key)
 
 1. SSH to the Ludus host as root.
-2. Run `ludus-install-status` to print the ROOT key.
-3. Using the ROOT key as the admin credential, reset the target user's API key.
+2. Run `cat /opt/ludus/install/root-api-key` to retrieve the ROOT key.
+3. Use the ROOT key to reset the target user's API key: `LUDUS_API_KEY='<ROOT key>' ludus user apikey --user <userID>`.
 
 ---
 
