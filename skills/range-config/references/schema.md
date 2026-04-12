@@ -49,7 +49,7 @@ Each entry in the `ludus` array defines a VM.
 | `hostname` | string | Yes | VM hostname. Windows limited to 15 chars (NETBIOS). |
 | `template` | string | Yes | Base template name. Must match a built template on the server. |
 | `vlan` | int | Yes | VLAN number (2-255). Becomes 3rd octet of IP. |
-| `ip_last_octet` | int | Yes | Last octet of IP. Must be unique in VLAN. |
+| `ip_last_octet` | int | Yes | Last octet of IP (1–253). Must be unique in VLAN. |
 | `ram_gb` | int | Yes | RAM allocation in GB. |
 | `cpus` | int | Yes | CPU cores. Can over-provision. |
 
@@ -69,11 +69,12 @@ Each entry in the `ludus` array defines a VM.
 | `gpos` | list | - | GPOs to create. Values: `disable_defender`, `anon_share_access`. |
 | `chocolatey_packages` | list | - | Chocolatey packages to install. |
 | `chocolatey_ignore_checksums` | bool | false | Ignore checksum errors for choco packages. |
-| `office_version` | string | - | MS Office version: `2013`, `2016`, `2019`, `2021`. |
+| `office_version` | int | - | MS Office version: `2013`, `2016`, `2019`, `2021`. |
 | `office_arch` | string | - | Office architecture: `64bit`, `32bit`. |
-| `visual_studio_version` | string | - | VS Community version: `2019`, `2022`. Note: 2022 cannot target < .NET 4.5. |
+| `visual_studio_version` | int | - | VS Community version: `2017`, `2019`, `2022`. Note: 2022 cannot target < .NET 4.5. |
 | `autologon_user` | string | localuser | Autologon username. Domain joined: `default.ad_domain_user`. |
 | `autologon_password` | string | password | Autologon password. Domain joined: `default.ad_domain_user_password`. |
+| `install_additional_tools` | bool | false | Install Firefox, Chrome, VSCode, Burp Suite, 7zip, Process Hacker, ILSpy, and other utilities. |
 
 ### Linux Configuration (`linux`)
 
@@ -96,6 +97,8 @@ When `linux` is an object:
 |----------|------|---------|-------------|
 | `snapshot` | bool | true | Snapshot on testing start, revert on stop. |
 | `block_internet` | bool | true | Block internet during testing. |
+
+> ⚠️ Domain-joined Windows VMs use their Domain Controller as their DNS server. If a domain-joined Windows VM has `testing.block_internet: false` but its DC does not, it will not be able to resolve addresses. Either set `testing.block_internet: false` on the DC as well, or point the Windows VM's DNS at the router VM (`10.X.Y.254`).
 
 ### Ansible Roles (`roles`)
 
@@ -131,6 +134,7 @@ role_vars:
 | `dns_rewrites` | list | - | DNS A records pointing to this VM's IP. Use `*.domain.com` for wildcards. |
 | `primary_dns_server` | string | router | Override primary DNS. Default: `10.X.vlan.254`. |
 | `secondary_dns_server` | string | - | Secondary DNS server. |
+| `full_clone` | bool | false | Use a full clone (true) or linked clone (false). |
 
 ---
 
@@ -207,11 +211,11 @@ Optional. Controls firewall rules between VLANs and to the internet.
 | `name` | string | Yes | Rule name (added as iptables comment). |
 | `vlan_src` | int/string | Yes | Source VLAN number, or `public`, `all`, `wireguard`. |
 | `vlan_dst` | int/string | Yes | Destination VLAN number, or `public`, `all`, `wireguard`. |
-| `protocol` | string | Yes | `tcp`, `udp`, `icmp`, or `all`. |
+| `protocol` | string | Yes | `tcp`, `udp`, `udplite`, `icmp`, `ipv6-icmp`, `esp`, `ah`, `sctp`, or `all`. |
 | `ports` | string/int | Yes | Port number, range `start:end`, or `all`. |
 | `action` | string | Yes | `ACCEPT`, `REJECT`, or `DROP`. |
-| `ip_last_octet_src` | int | No | Limit source to single machine. |
-| `ip_last_octet_dst` | int | No | Limit destination to single machine. |
+| `ip_last_octet_src` | int/string | No | Limit source to a single host or a range string like `10-50`. |
+| `ip_last_octet_dst` | int/string | No | Limit destination to a single host or a range string like `10-50`. |
 
 Special VLAN values:
 - `public` = `! 10.ID.0.0/16` (outside the range)
