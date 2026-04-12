@@ -127,7 +127,7 @@ role_vars:
 |----------|------|---------|-------------|
 | `force_ip` | bool | false | Use config IP when qemu-guest-agent unavailable. For EDR appliances. |
 | `unmanaged` | bool | false | VM can't report IP via proxmox. Must manually configure IP. |
-| `ansible_groups` | list | - | Custom groups for `ludus range inventory`. |
+| `ansible_groups` | list | - | Custom groups surfaced in the range ansible inventory. |
 | `dns_rewrites` | list | - | DNS A records pointing to this VM's IP. Use `*.domain.com` for wildcards. |
 | `primary_dns_server` | string | router | Override primary DNS. Default: `10.X.vlan.254`. |
 | `secondary_dns_server` | string | - | Secondary DNS server. |

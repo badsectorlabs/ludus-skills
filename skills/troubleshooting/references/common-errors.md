@@ -11,7 +11,7 @@
 - [Packer Cache Cleanup](#packer-cache-cleanup)
 - [API Key Issues](#api-key-issues)
 - [Flare-VM Issues](#flare-vm-issues)
-- [CLI Debugging](#cli-debugging)
+- [Verbose Diagnostics](#verbose-diagnostics)
 - [KasmVNC Issues](#kasmvnc-issues)
 - [Uninstalling Ludus](#uninstalling-ludus)
 
@@ -62,8 +62,8 @@
 ### Unable to Access Range After Granting Access
 
 **Solutions:**
-1. Get updated WireGuard config: `ludus --user <userID> user wireguard`
-2. Re-deploy networking: `ludus --user <target range ID> range deploy -t network`
+1. Fetch an updated WireGuard config for the affected user.
+2. Re-deploy networking on the target range using the `network` tag.
 
 ---
 
@@ -168,44 +168,27 @@ update-ca-certificates
 
 ### Idempotency Tip
 
-Ludus actions are idempotent. If ansible fails, often simply re-running `ludus range deploy` will succeed on the second attempt. Complex VMs sometimes need a retry.
+Ludus actions are idempotent. If ansible fails, often simply re-running the deploy will succeed on the second attempt. Complex VMs sometimes need a retry.
 
 ### General Deployment Debugging
 
-```bash
-# Check range status
-ludus range status
+When a deploy fails, work through these in order:
 
-# Watch live logs
-ludus range logs -f
-
-# View only fatal errors
-ludus range errors
-
-# Get output of specific task
-ludus range taskoutput "task name"
-
-# Re-run only specific tags
-ludus range deploy -t <tag>
-
-# Re-run only specific roles
-ludus range deploy --only-roles rolename
-
-# Limit to specific VMs
-ludus range deploy -l "VM-pattern"
-
-# Verbose ansible output
-ludus range deploy -v
-```
+- **Range status** — confirm whether the deployment is running, failed, or complete.
+- **Live logs** — stream the deploy log to see where execution stopped.
+- **Fatal errors** — pull only the fatal error output for the latest deploy.
+- **Task output** — inspect the output of a specific named task to see the exact failure.
+- **Targeted re-run by tag** — re-deploy only the stage relevant to the failure.
+- **Targeted re-run by role** — re-run only a specific ansible role.
+- **Limit to specific VMs** — scope a re-deploy to one or more VMs matching a pattern.
+- **Verbose ansible output** — increase verbosity to see underlying ansible detail.
 
 ### Common Ansible Tags for Targeted Re-deployment
 
-```bash
-ludus range deploy -t network          # Re-deploy network/firewall rules
-ludus range deploy -t user-defined-roles  # Re-run only ansible roles
-ludus range deploy -t custom-groups    # Update ansible groups
-ludus range deploy -t share            # Set up SMB shares (with anon_share_access GPO)
-```
+- `network` — re-deploy network and firewall rules.
+- `user-defined-roles` — re-run only ansible roles.
+- `custom-groups` — update ansible groups.
+- `share` — set up SMB shares (with `anon_share_access` GPO).
 
 ---
 
@@ -213,22 +196,13 @@ ludus range deploy -t share            # Set up SMB shares (with anon_share_acce
 
 ### Template Build Failures
 
-```bash
-# Check build status
-ludus templates status
+When a template build fails, work through these:
 
-# View packer logs
-ludus templates logs -f
-
-# Verbose packer output
-ludus templates logs -f -v
-
-# Abort stuck build
-ludus templates abort
-
-# Retry build
-ludus templates build -n template-name
-```
+- **Build status** — check whether a build is running, failed, or succeeded.
+- **Packer logs** — stream the packer build log to see where it stopped.
+- **Verbose packer output** — increase verbosity when the failure cause is unclear.
+- **Abort** — cancel a stuck build before retrying.
+- **Retry a specific template** — re-run the build for one named template.
 
 ### Kali APT `undefined symbol` Error
 
@@ -288,18 +262,13 @@ find /opt/ludus/users/$LUDUS_USER/packer/packer_cache -type f -name "*.iso" -mti
 
 ### Recover API Key (Admin Key Known)
 
-```bash
-ludus user apikey --user <userID>
-```
+As an admin, regenerate an API key for the target user.
 
 ### Recover API Key (No Admin Key)
 
-```bash
-# SSH to Ludus host as root
-ludus-install-status  # prints ROOT key
-# Use ROOT key to reset user's key
-LUDUS_API_KEY='ROOT.<key>' ludus user apikey --user <userID>
-```
+1. SSH to the Ludus host as root.
+2. Run `ludus-install-status` to print the ROOT key.
+3. Using the ROOT key as the admin credential, reset the target user's API key.
 
 ---
 
@@ -309,25 +278,18 @@ LUDUS_API_KEY='ROOT.<key>' ludus user apikey --user <userID>
 
 **Error:** `ScriptContainedMaliciousContent` when running `Add-MpPreference -ExclusionPath`
 
-**Fix:** Use the dedicated `flare-vm` template instead of a generic Windows template:
-```bash
-git clone https://gitlab.com/badsectorlabs/ludus.git
-cd ludus/templates
-ludus templates add -d flare-vm
-ludus templates build
-```
+**Fix:** Use the dedicated `flare-vm` template instead of a generic Windows template.
 
-Then set `template: flare-vm-template` in your config.
+1. Clone the Ludus repo from `https://gitlab.com/badsectorlabs/ludus.git` and enter the `templates` directory.
+2. Add the `flare-vm` template from the local directory.
+3. Build templates.
+4. Set `template: flare-vm-template` in your range config.
 
 ---
 
-## CLI Debugging
+## Verbose Diagnostics
 
-Use `--verbose` flag on any command to see full request/response details:
-```bash
-ludus users list all --verbose
-```
-Output includes config values, API endpoints, and response bodies. API keys are redacted after the `.` (shows userID only). Safe to share in bug reports.
+When reporting bugs, request verbose output for the failing operation. Verbose output includes config values, API endpoints, and response bodies. API keys are redacted after the `.` (shows userID only), so verbose output is safe to share in bug reports.
 
 ---
 
@@ -345,22 +307,16 @@ Known bug. Workaround:
 
 ## Uninstalling Ludus
 
-```bash
-ludus users list all
-# Repeat for all users:
-ludus range rm --user <USER ID>
-
-export LUDUS_API_KEY=$(cat /opt/ludus/install/root-api-key)
-ludus users list all
-# Repeat for all users:
-ludus --url https://127.0.0.1:8081 user rm -i <USER ID>
-
-systemctl stop ludus
-systemctl stop ludus-admin
-pveum group delete ludus_users
-pveum group delete ludus_admins
-pvesh delete /pools/SHARED
-pvesh delete /pools/ADMIN  # if created
-rm -rf /opt/ludus
-# Remove vmbr1000+ interfaces via Proxmox GUI
-```
+1. List all users, then remove every user's range.
+2. Load the root API key from `/opt/ludus/install/root-api-key` and, using the admin endpoint on `https://127.0.0.1:8081`, remove each user.
+3. On the Ludus host, stop the services and clean up Proxmox state:
+   ```bash
+   systemctl stop ludus
+   systemctl stop ludus-admin
+   pveum group delete ludus_users
+   pveum group delete ludus_admins
+   pvesh delete /pools/SHARED
+   pvesh delete /pools/ADMIN  # if created
+   rm -rf /opt/ludus
+   ```
+4. Remove `vmbr1000+` interfaces via the Proxmox GUI.

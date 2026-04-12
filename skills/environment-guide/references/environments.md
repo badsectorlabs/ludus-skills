@@ -30,14 +30,10 @@
 **Resources:** ~40GB RAM, 10+ CPUs recommended
 
 **Setup:**
-```bash
-git clone https://github.com/Orange-Cyberdefense/GOAD
-cd GOAD
-# Use the ludus provider
-ludus range config set -f ad/GOAD/providers/ludus/config.yml
-ludus range deploy
-# After deploy, run GOAD ansible from local machine
-```
+1. Clone `https://github.com/Orange-Cyberdefense/GOAD` and enter the repo.
+2. Apply the Ludus provider config from `ad/GOAD/providers/ludus/config.yml` as the range config.
+3. Deploy the range.
+4. After deploy, run the GOAD ansible playbooks from the local machine.
 
 **Ref:** https://github.com/Orange-Cyberdefense/GOAD
 
@@ -128,12 +124,10 @@ ludus:
 - `kali-x64-desktop-template`
 
 **Setup:**
-```bash
-git clone https://github.com/aleemladha/SANS-Workshop-Lab
-ludus range config set -f SANS-Workshop-Lab/ad/SANS/providers/ludus/config.yml
-ludus range deploy
-# Then run external ansible playbooks
-```
+1. Clone `https://github.com/aleemladha/SANS-Workshop-Lab`.
+2. Apply `SANS-Workshop-Lab/ad/SANS/providers/ludus/config.yml` as the range config.
+3. Deploy the range.
+4. Then run the external ansible playbooks from the workshop repo.
 
 **Workbook:** https://logout.gitbook.io/ad-privesc-with-empire
 
@@ -147,12 +141,10 @@ ludus range deploy
 - `win2019-server-x64-template`
 
 **Setup:**
-```bash
-git clone https://github.com/Fromusic/GothamCity
-ludus range config set -f GothamCity/ludus/config.yml
-ludus range deploy
-# Then run external ansible from local machine
-```
+1. Clone `https://github.com/Fromusic/GothamCity`.
+2. Apply `GothamCity/ludus/config.yml` as the range config.
+3. Deploy the range.
+4. Then run the external ansible playbooks from the local machine.
 
 ---
 
@@ -187,13 +179,9 @@ ludus range deploy
 - All SCCM hostnames must be 15 chars or less
 
 **Setup:**
-```bash
-ludus ansible collection add synzack.ludus_sccm
-ludus range config get > config.yml
-# Edit config to add SCCM roles (see docs for full config)
-ludus range config set -f config.yml
-ludus range deploy
-```
+1. Add the `synzack.ludus_sccm` ansible collection.
+2. Fetch the current range config, edit it to add the SCCM roles (see docs for a full example), and apply it back.
+3. Deploy the range.
 
 **Resources:** 6 VMs, ~24GB RAM minimum
 
@@ -210,11 +198,9 @@ ludus range deploy
 **Roles:** `badsectorlabs.ludus_adcs`
 
 **Setup:**
-```bash
-ludus ansible role add badsectorlabs.ludus_adcs
-# Edit config to add ADCS role to DC
-ludus range deploy
-```
+1. Add the `badsectorlabs.ludus_adcs` ansible role.
+2. Edit the range config to attach the ADCS role to the DC.
+3. Deploy the range.
 
 ---
 
@@ -279,18 +265,8 @@ ludus:
 - `p4t12ick.ludus_ar_linux` (Linux forwarder)
 
 **Setup:**
-```bash
-# Add Ubuntu 22.04 template first
-git clone https://gitlab.com/badsectorlabs/ludus
-cd ludus/templates
-ludus templates add -d ubuntu-22.04-x64-server
-ludus templates build
-
-# Add roles
-ludus ansible role add p4t12ick.ludus_ar_splunk
-ludus ansible role add p4t12ick.ludus_ar_windows
-ludus ansible role add p4t12ick.ludus_ar_linux
-```
+1. Add the Ubuntu 22.04 template first: clone `https://gitlab.com/badsectorlabs/ludus`, enter `ludus/templates`, register the `ubuntu-22.04-x64-server` template, and trigger a build.
+2. Add the `p4t12ick.ludus_ar_splunk`, `p4t12ick.ludus_ar_windows`, and `p4t12ick.ludus_ar_linux` ansible roles.
 
 **Resources:** Splunk server needs 16GB RAM, 8 CPUs
 
@@ -310,11 +286,9 @@ ludus ansible role add p4t12ick.ludus_ar_linux
 **Roles:** `badsectorlabs.ludus_xz_backdoor`
 
 **Setup:**
-```bash
-ludus ansible role add badsectorlabs.ludus_xz_backdoor
-# Add role to Debian VM in config
-ludus range deploy
-```
+1. Add the `badsectorlabs.ludus_xz_backdoor` ansible role.
+2. Attach the role to the Debian VM in the range config.
+3. Deploy the range.
 
 ---
 
@@ -350,11 +324,9 @@ ludus:
 ```
 
 **Setup:**
-```bash
-ludus ansible role add badsectorlabs.ludus_vulhub
-ludus range config set -f config.yml
-ludus range deploy -t user-defined-roles
-```
+1. Add the `badsectorlabs.ludus_vulhub` ansible role.
+2. Apply the edited range config.
+3. Re-deploy with the `user-defined-roles` tag to run only the role changes.
 
 ---
 
