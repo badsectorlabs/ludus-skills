@@ -13,7 +13,6 @@
 - [Flare-VM Issues](#flare-vm-issues)
 - [Verbose Diagnostics](#verbose-diagnostics)
 - [KasmVNC Issues](#kasmvnc-issues)
-- [Uninstalling Ludus](#uninstalling-ludus)
 
 ## Official Ludus Documentation
 
@@ -303,20 +302,3 @@ Known bug. Workaround:
 3. Double-click `style.dist.css` to open in new window
 4. Reload the KasmVNC page
 
----
-
-## Uninstalling Ludus
-
-1. List all users, then remove every user's range.
-2. Load the root API key from `/opt/ludus/install/root-api-key` and, using the admin endpoint on `https://127.0.0.1:8081`, remove each user.
-3. On the Ludus host, stop the services and clean up Proxmox state:
-   ```bash
-   systemctl stop ludus
-   systemctl stop ludus-admin
-   pveum group delete ludus_users
-   pveum group delete ludus_admins
-   pvesh delete /pools/SHARED
-   pvesh delete /pools/ADMIN  # if created
-   rm -rf /opt/ludus
-   ```
-4. Remove `vmbr1000+` interfaces via the Proxmox GUI.

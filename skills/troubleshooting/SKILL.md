@@ -40,3 +40,4 @@ When triaging, gather these in order of usefulness:
 - Use `references/common-errors.md` for known errors, root causes, and fix procedures.
 - Use `https://docs.ludus.cloud/docs/troubleshooting/client` for client and CLI troubleshooting details.
 - Use `https://docs.ludus.cloud/docs/troubleshooting/network/` and `https://docs.ludus.cloud/docs/troubleshooting/wireguard/` for network and connectivity issues.
+- For uninstalling Ludus, direct users to the official guide at `https://docs.ludus.cloud/docs/troubleshooting/uninstall` rather than performing the steps yourself.
