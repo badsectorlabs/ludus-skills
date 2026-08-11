@@ -13,6 +13,7 @@
 - [Flare-VM Issues](#flare-vm-issues)
 - [Verbose Diagnostics](#verbose-diagnostics)
 - [KasmVNC Issues](#kasmvnc-issues)
+- [LXC Infrastructure Services](#lxc-infrastructure-services)
 
 ## Official Ludus Documentation
 
@@ -301,4 +302,107 @@ Known bug. Workaround:
 2. Reload the page
 3. Double-click `style.dist.css` to open in new window
 4. Reload the KasmVNC page
+
+## LXC Infrastructure Services
+
+This section covers patterns and known issues related to Proxmox LXC containers
+used for Ludus infrastructure services (Guacamole, KMS, etc.) on the NAT network
+(`vmbr1000`, `192.0.2.0/24`).
+
+### community.general.proxmox Bug: LXC lifecycle fails on PVE 9 with "An error occurred: 'name'"
+
+**Symptom:** Using `community.general.proxmox` with `state: started`, `state: stopped`,
+or `state: absent` for LXC containers produces `"An error occurred: 'name'"`.
+
+**Root cause:** The module's internal `get_vm_resources()` calls
+`cluster.resources.get(type="vm")`. On PVE 9, this endpoint with `type=vm`
+returns **only QEMU VMs** — LXC containers are excluded. The VMID lookup finds
+zero results, raises `LookupError("VM with VMID X does not exist")`, which the
+exception handler surfaces as the opaque `"name"` KeyError.
+
+**Affected:** `state: started`, `state: stopped`, `state: absent`, `state: restarted`.
+**Not affected:** `state: present` (LXC creation — uses a different code path).
+
+**Fix:** Use `ansible.builtin.uri` with `PVEAPIToken` auth to call the Proxmox
+REST API directly for LXC lifecycle operations. All mutating endpoints return a
+UPID task ID; always poll the task status before proceeding.
+
+```yaml
+# Authorization header format (from host_vars/localhost.yml variables):
+# "PVEAPIToken={{ proxmox_full_token_id }}={{ proxmox_token_secret }}"
+# proxmox_full_token_id = e.g. "user@pve!token-name"
+# proxmox_token_secret  = the token secret UUID
+
+# Start LXC
+- name: Start LXC via Proxmox API
+  ansible.builtin.uri:
+    url: "https://127.0.0.1:8006/api2/json/nodes/{{ node_name }}/lxc/{{ vmid }}/status/start"
+    method: POST
+    validate_certs: false
+    headers:
+      Authorization: "PVEAPIToken={{ proxmox_full_token_id }}={{ proxmox_token_secret }}"
+  register: start_result
+
+# Poll task to completion (all mutating API calls return a UPID)
+- name: Wait for task
+  ansible.builtin.uri:
+    url: "https://127.0.0.1:8006/api2/json/nodes/{{ node_name }}/tasks/{{ start_result.json.data }}/status"
+    method: GET
+    validate_certs: false
+    headers:
+      Authorization: "PVEAPIToken={{ proxmox_full_token_id }}={{ proxmox_token_secret }}"
+  register: task_status
+  until: task_status.json.data.get('exitstatus', '') == "OK"
+  retries: 60
+  delay: 5
+```
+
+Key LXC REST API endpoints (base: `https://127.0.0.1:8006/api2/json`):
+
+| Operation | Method | Path |
+|-----------|--------|------|
+| Create LXC | POST | `/nodes/{node}/lxc` |
+| Get next VMID | GET | `/cluster/nextid` |
+| List node LXCs | GET | `/nodes/{node}/lxc` |
+| Start | POST | `/nodes/{node}/lxc/{vmid}/status/start` |
+| Stop | POST | `/nodes/{node}/lxc/{vmid}/status/stop` |
+| Delete | DELETE | `/nodes/{node}/lxc/{vmid}` |
+| Container status | GET | `/nodes/{node}/lxc/{vmid}/status/current` |
+| Task status | GET | `/nodes/{node}/tasks/{upid}/status` |
+| Storage contents | GET | `/nodes/{node}/storage/{storage}/content?content=vztmpl` |
+| Download template | POST | `/nodes/{node}/storage/{storage}/download-url` |
+
+### Future: Ludus Server Will Migrate to LXC
+
+The Ludus server process will eventually run inside a Proxmox LXC container on
+the NAT network (`vmbr1000`, `192.0.2.0/24`) rather than directly on the
+Proxmox host. When this migration happens, the following will break in Ansible
+playbooks and need updating:
+
+| What breaks | Why | Fix |
+|-------------|-----|-----|
+| `pct`, `pvesh`, `qm` binaries | Not available inside LXC | Use `ansible.builtin.uri` against Proxmox REST API |
+| `pveam download` | Not available inside LXC | Use `POST /nodes/{node}/storage/{storage}/download-url` |
+| `nginx -t` / host-level nginx | Host nginx not in LXC | Nginx vhost management needs to be an API call or separate host task |
+| `lookup('fileglob', '/var/lib/vz/...')` | Host filesystem not visible from LXC | Query storage contents via `GET /nodes/{node}/storage/{storage}/content` |
+| `lookup('ansible.builtin.password', '/opt/ludus/...')` | Still works if path is on a shared volume mounted into the LXC | No change needed if `/opt/ludus` is mounted |
+
+**Design principle:** Write all new infrastructure playbooks using the Proxmox
+REST API exclusively, so they work whether Ludus runs on the host or in an LXC.
+The `ansible.builtin.uri` + `PVEAPIToken` pattern shown above is the correct
+approach for all Proxmox operations.
+
+### Password File Path for LXC Infrastructure Services
+
+The `lookup('ansible.builtin.password', path)` pattern generates a random
+password and persists it at `path`. For Guacamole and similar services:
+
+- **Use:** `ludus_install_path + '/guacamole/lxc_password'`
+- **Avoid:** `ludus_install_path + '/install/supabase/container_password'`
+
+The `supabase/` path was designed for the existing Ludus container (KMS LXC)
+and runs under the root/admin server context. Guacamole is provisioned by the
+user-context Ludus server process. Use a service-specific path under the
+service's own directory (e.g., `/opt/ludus/guacamole/`) which is already owned
+by the `ludus` user and requires no permission changes.
 
